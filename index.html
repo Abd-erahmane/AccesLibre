@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AccèsLibre — Outils d'Accessibilité Numérique</title>
+    <meta name="description" content="Application web d'accessibilité numérique pour personnes handicapées : lecteur vocal, saisie vocale, pictogrammes et outils d'aide visuelle.">
+    
+    <!-- Polices et Icônes -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- PWA Manifest & iOS Support -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4a90e2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AccèsLibre">
+    <link rel="apple-touch-icon" href="icon.svg">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-default">
+
+    <!-- Decorative Background Elements for Premium Look -->
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+    <div class="bg-shape bg-shape-3"></div>
+
+    <!-- TOAST NOTIFICATIONS CONTAINER -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- READING GUIDE (ligne horizontale qui suit le curseur) -->
+    <div id="readingGuide" class="reading-guide hidden"></div>
+
+    <!-- MAGNIFIER LENS -->
+    <div id="magnifier" class="magnifier hidden">
+        <div id="magnifierContent" class="magnifier-content"></div>
+    </div>
+
+    <!-- TUTORIAL OVERLAY -->
+    <div id="tutorialOverlay" class="tutorial-overlay hidden">
+        <div class="tutorial-card glass-panel">
+            <div class="tutorial-progress">
+                <div id="tutorialProgressBar" class="tutorial-progress-bar"></div>
+            </div>
+            <div id="tutorialIcon" class="tutorial-icon">
+                <i class="fa-solid fa-hand-wave"></i>
+            </div>
+            <h2 id="tutorialTitle">Bienvenue sur AccèsLibre !</h2>
+            <p id="tutorialText">Cette application vous aide à utiliser votre ordinateur plus facilement. Découvrons ensemble les fonctionnalités principales.</p>
+            <div class="tutorial-actions">
+                <button id="btnTutorialSkip" class="outline-btn">Passer le tutoriel</button>
+                <button id="btnTutorialNext" class="primary-btn">Suivant <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="tutorial-dots" id="tutorialDots"></div>
+        </div>
+    </div>
+
+    <!-- Header et Navigation -->
+    <header class="app-header">
+        <div class="logo">
+            <div class="logo-icon-wrapper">
+                <i class="fa-solid fa-universal-access logo-icon"></i>
+            </div>
+            <h1>AccèsLibre</h1>
+        </div>
+        <p class="subtitle">Votre compagnon numérique pour une meilleure autonomie</p>
+        
+        <!-- Sélecteur de langue -->
+        <div class="lang-selector glass-pill">
+            <button class="lang-btn active" data-lang="fr-FR" title="Français">🇫🇷 FR</button>
+            <button class="lang-btn" data-lang="en-US" title="English">🇬🇧 EN</button>
+            <button class="lang-btn" data-lang="ar-SA" title="العربية">🇸🇦 AR</button>
+        </div>
+    </header>
+
+    <!-- Widget d'Accessibilité (Flottant) -->
+    <div class="accessibility-widget" id="accessibilityWidget">
+        <button class="widget-toggle" id="widgetToggle" aria-label="Ouvrir les paramètres d'accessibilité">
+            <i class="fa-solid fa-wheelchair"></i>
+        </button>
+        <div class="widget-panel glass-panel" id="widgetPanel">
+            <h3><i class="fa-solid fa-sliders"></i> Paramètres</h3>
+            
+            <div class="setting-group">
+                <label>Taille du texte</label>
+                <div class="font-size-controls glass-input">
+                    <button id="btnTextDec" aria-label="Réduire le texte">A-</button>
+                    <span id="textSizeDisplay">100%</span>
+                    <button id="btnTextInc" aria-label="Agrandir le texte">A+</button>
+                </div>
+            </div>
+
+            <div class="widget-divider"></div>
+            
+            <div class="setting-group">
+                <button id="btnDarkMode" class="toggle-btn">
+                    <i class="fa-solid fa-moon"></i> Mode Sombre
+                </button>
+            </div>
+
+            <div class="setting-group">
+                <button id="btnContrast" class="toggle-btn">
+                    <i class="fa-solid fa-circle-half-stroke"></i> Contraste Élevé
+                </button>
+            </div>
+            
+            <div class="setting-group">
+                <button id="btnDyslexia" class="toggle-btn">
+                    <i class="fa-solid fa-font"></i> Police Adaptée
+                </button>
+            </div>
+
+            <div class="widget-divider"></div>
+
+            <div class="setting-group">
+                <button id="btnBigCursor" class="toggle-btn">
+                    <i class="fa-solid fa-arrow-pointer"></i> Grand Curseur
+                </button>
+            </div>
+
+            <div class="setting-group">
+                <button id="btnReadingGuide" class="toggle-btn">
+                    <i class="fa-solid fa-grip-lines"></i> Guide de Lecture
+                </button>
+            </div>
+
+            <div class="setting-group">
+                <button id="btnMagnifier" class="toggle-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i> Loupe
+                </button>
+            </div>
+
+            <div class="setting-group">
+                <button id="btnReduceMotion" class="toggle-btn">
+                    <i class="fa-solid fa-ban"></i> Réduire Animations
+                </button>
+            </div>
+
+            <div class="widget-divider"></div>
+
+            <div class="setting-group">
+                <button id="btnTutorial" class="toggle-btn tutorial-start-btn">
+                    <i class="fa-solid fa-graduation-cap"></i> Tutoriel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Raccourcis clavier info -->
+    <div class="shortcuts-hint" id="shortcutsHint">
+        <span><kbd>Ctrl</kbd>+<kbd>Espace</kbd> Lire</span>
+        <span><kbd>Alt</kbd>+<kbd>M</kbd> Micro</span>
+    </div>
+
+    <!-- Conteneur Principal -->
+    <main class="app-container">
+        
+        <!-- Navigation par Onglets -->
+        <nav class="tab-nav glass-panel" role="tablist">
+            <button class="tab-btn active" data-target="tts-section" role="tab" aria-selected="true">
+                <i class="fa-solid fa-volume-high"></i> <span data-i18n="tab_tts">Lecteur Vocal</span>
+            </button>
+            <button class="tab-btn" data-target="stt-section" role="tab" aria-selected="false">
+                <i class="fa-solid fa-microphone"></i> <span data-i18n="tab_stt">Saisie Vocale</span>
+            </button>
+            <button class="tab-btn" data-target="aac-section" role="tab" aria-selected="false">
+                <i class="fa-solid fa-icons"></i> <span data-i18n="tab_aac">Pictogrammes</span>
+            </button>
+        </nav>
+
+        <!-- SECTION 1 : Lecteur Vocal (TTS) -->
+        <section id="tts-section" class="app-section glass-panel active" role="tabpanel">
+            <div class="section-header">
+                <h2 data-i18n="tts_title">Lecteur Vocal</h2>
+                <p data-i18n="tts_desc">Tapez ou collez du texte ci-dessous et faites-le lire à voix haute.</p>
+            </div>
+            
+            <div class="tts-controls-top glass-input-group">
+                <div class="form-group">
+                    <label for="voiceSelect" data-i18n="tts_voice">Voix :</label>
+                    <div class="custom-select-wrapper">
+                        <select id="voiceSelect" class="glass-input"></select>
+                    </div>
+                </div>
+                <div class="form-group-sliders">
+                    <label><span data-i18n="tts_speed">Vitesse</span> : <span id="rateValue" class="badge">1.0x</span></label>
+                    <input type="range" id="rateSlider" min="0.5" max="2" value="1" step="0.1" class="custom-slider">
+                </div>
+            </div>
+
+            <textarea id="ttsInput" class="glass-input" placeholder="Bonjour, comment allez-vous aujourd'hui ?..." aria-label="Texte à lire"></textarea>
+            
+            <div class="action-buttons">
+                <button id="btnPlay" class="primary-btn"><i class="fa-solid fa-play"></i> <span data-i18n="btn_play">Lire</span></button>
+                <button id="btnPause" class="secondary-btn"><i class="fa-solid fa-pause"></i> <span data-i18n="btn_pause">Pause</span></button>
+                <button id="btnStop" class="danger-btn"><i class="fa-solid fa-stop"></i> <span data-i18n="btn_stop">Arrêter</span></button>
+                <button id="btnClearTts" class="outline-btn icon-only-btn" title="Effacer"><i class="fa-solid fa-trash"></i></button>
+            </div>
+        </section>
+
+        <!-- SECTION 2 : Saisie Vocale (STT) -->
+        <section id="stt-section" class="app-section glass-panel" role="tabpanel" style="display: none;">
+            <div class="section-header">
+                <h2 data-i18n="stt_title">Saisie Vocale</h2>
+                <p data-i18n="stt_desc">Parlez dans votre microphone, le texte s'écrira automatiquement.</p>
+            </div>
+
+            <div class="mic-container glass-input-group">
+                <div class="mic-ring-wrapper">
+                    <button id="btnMic" class="mic-btn" aria-label="Démarrer la reconnaissance vocale">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <div class="mic-ring ring-1"></div>
+                    <div class="mic-ring ring-2"></div>
+                </div>
+                <p id="sttStatus" class="status-text" data-i18n="stt_status">Cliquez sur le micro pour parler</p>
+                <div class="visualizer" id="visualizer">
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                </div>
+            </div>
+
+            <textarea id="sttOutput" class="glass-input" placeholder="Votre texte apparaîtra ici..." aria-label="Texte dicté"></textarea>
+            
+            <div class="action-buttons">
+                <button id="btnCopyStt" class="secondary-btn"><i class="fa-solid fa-copy"></i> <span data-i18n="btn_copy">Copier</span></button>
+                <button id="btnExportStt" class="outline-btn"><i class="fa-solid fa-download"></i> .txt</button>
+                <button id="btnPrintStt" class="outline-btn"><i class="fa-solid fa-print"></i> <span data-i18n="btn_print">Imprimer</span></button>
+                <button id="btnClearStt" class="danger-btn icon-only-btn" title="Effacer"><i class="fa-solid fa-trash"></i></button>
+            </div>
+        </section>
+
+        <!-- SECTION 3 : Communication par Pictogrammes (AAC) -->
+        <section id="aac-section" class="app-section glass-panel" role="tabpanel" style="display: none;">
+            <div class="section-header">
+                <h2 data-i18n="aac_title">Communication par Pictogrammes</h2>
+                <p data-i18n="aac_desc">Construisez des phrases en cliquant sur les images.</p>
+            </div>
+
+            <!-- Bande de phrase (Phrase strip) -->
+            <div class="phrase-strip-container glass-input-group">
+                <div id="phraseStrip" class="phrase-strip" aria-label="Bande de phrase en construction">
+                    <span class="placeholder-text" data-i18n="aac_placeholder">Cliquez sur un pictogramme pour l'ajouter...</span>
+                </div>
+                <div class="phrase-actions">
+                    <button id="btnReadPhrase" class="primary-btn round-btn" aria-label="Lire la phrase">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                    <button id="btnBackspacePhrase" class="secondary-btn round-btn" aria-label="Supprimer le dernier mot">
+                        <i class="fa-solid fa-delete-left"></i>
+                    </button>
+                    <button id="btnClearPhrase" class="danger-btn round-btn" aria-label="Effacer toute la phrase">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtres de catégories et Ajout Personnalisé -->
+            <div class="picto-controls">
+                <div class="picto-categories glass-pill" id="pictoCategories">
+                    <button class="cat-btn active" data-cat="all">Tous</button>
+                    <button class="cat-btn" data-cat="actions">Actions</button>
+                    <button class="cat-btn" data-cat="people">Personnes</button>
+                    <button class="cat-btn" data-cat="feelings">Émotions</button>
+                    <button class="cat-btn" data-cat="needs">Besoins</button>
+                    <button class="cat-btn" data-cat="custom">Perso.</button>
+                </div>
+                <div class="add-custom-picto glass-pill">
+                    <input type="text" id="customPictoName" placeholder="Nom du mot" aria-label="Nom du nouveau pictogramme">
+                    <input type="file" id="customPictoImage" accept="image/*" aria-label="Choisir une image" style="display:none">
+                    <button id="btnUploadPictoImage" class="outline-btn btn-small"><i class="fa-solid fa-image"></i> Image</button>
+                    <button id="btnAddCustomPicto" class="primary-btn btn-small"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </div>
+
+            <!-- Grille de pictogrammes -->
+            <div class="picto-grid" id="pictoGrid">
+                <!-- Généré par JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>AccèsLibre — Projet Ingénieur Citoyen 2025/2026</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
